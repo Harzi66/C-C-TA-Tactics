@@ -3,115 +3,13 @@
 // @namespace    https://github.com/Harzi66
 // @version      0.1.23
 // @author       Harzi66
+// @downloadURL  https://raw.githubusercontent.com/Harzi66/C-C-TA-Tactics/main/CnC-TA-Tactics.user.js
+// @updateURL    https://raw.githubusercontent.com/Harzi66/C-C-TA-Tactics/main/CnC-TA-Tactics.user.js
 // @description  Tactical map tools for C&C Tiberium Alliances.
 // @match        https://*.alliances.commandandconquer.com/*/index.aspx*
 // @grant        none
 // ==/UserScript==
 
-
-
-// Changelog:
-// Version 0.1.23:
-// - Optionale transparente Flächenfüllung für Angriffs- und U-Waffen-Reichweiten.
-// - Füllung ist separat schaltbar und wird dauerhaft gespeichert.
-
-// Version 0.1.22:
-// - Bei der Auswahl des Karten-Canvas werden Script-Overlays ausgeschlossen.
-// - Das eigentliche Spielkarten-Canvas wird anhand seiner sichtbaren Fläche erkannt.
-
-// Version 0.1.21:
-// - Karten-Overlay auf denselben hohen z-index wie im Tunnel-Range-Skript gesetzt,
-//   damit die taktischen Reichweiten sichtbar über der Spielkarte gezeichnet werden.
-
-// Version 0.1.20:
-// - Tactic-Registerkarte: Angriffs- und U-Waffen-Reichweiten um die zuletzt ausgewählte Basis.
-// - Reichweitengeometrie aus CnC-TA Tunnel Range übernommen (Angriff 10, U-Waffen 8/10/12).
-// - Beide Reichweiten unabhängig schaltbar; Einstellungen werden gespeichert.
-
-// Version 0.1.19:
-// - Einstellbare OFF-/DEFF-Reichweite entfernt und fest auf 10 Felder gesetzt.
-
-// Version 0.1.18:
-// - OFF-/DEFF-Suchradius ist im Bereich „Off & Deff“ von 1 bis 50 Felder einstellbar.
-// - Suchradius wird gespeichert; Standardwert ist 25 Felder.
-
-// Version 0.1.17:
-// - OFF-/DEFF-Suchradius für den Test vorübergehend von 10 auf 20 Felder erweitert.
-
-// Version 0.1.16:
-// - Sortierung der OFF-/DEFF-Ergebnisse nach höchstem OFF- oder DEFF-Wert wählbar.
-// - Sortierauswahl wird gespeichert und kann auch nach abgeschlossener Auswertung geändert werden.
-
-// Version 0.1.15:
-// - Der aktuelle Basiskontext wird beim Klick auf „OFF / DEFF ermitteln“ übernommen,
-//   auch wenn das Tactics-Fenster bereits geöffnet bleibt.
-// - Der Mittelpunkt wird damit vor jedem Suchlauf aktualisiert statt vom ersten Öffnen zu stammen.
-
-
-// Version 0.1.12:
-// - Ausgewähltes Kartenobjekt wird beim Anzeigen des Kontextmenüs zwischengespeichert.
-// - OFF-/DEFF-Mittelpunkt wird beim Öffnen explizit aktualisiert und in Status/Konsole bestätigt.
-
-// Version 0.1.11:
-// - Vor jedem neuen OFF-/DEFF-Suchlauf werden alte Ergebnisse und Kartenlabels gelöscht.
-
-// Version 0.1.10:
-// - Eigene Allianzbasen werden standardmäßig übersprungen; die Checkbox erlaubt weiterhin
-//   das bewusste Einbeziehen eigener Basen.
-
-// Version 0.1.9:
-// - OFF-/DEFF-Kartenlabels werden bei jedem neuen Suchlauf automatisch erneut eingeblendet,
-//   sofern die Checkbox aktiviert ist – auch nach vorherigem zentralem Ausblenden.
-
-// Version 0.1.8:
-// - OFF-/DEFF-Werte werden als dauerhafte Kartenlabels an den Basen angezeigt.
-// - Anzeige per Checkbox ein-/ausschaltbar; zentraler Kartenbutton blendet alle Labels aus.
-
-// Version 0.1.7:
-// - Checkbox zum Überspringen der eigenen Allianzbasen bei der OFF-/DEFF-Ermittlung.
-// - Einstellung wird gespeichert; eigene Allianz-Spieler werden bereits vor dem Datenabruf gefiltert.
-
-// Version 0.1.6:
-// - Eigene und fremde Allianzbasen im eingestellten OFF-/DEFF-Suchradius werden über Kartenobjekte erkannt.
-// - Öffentliche Basenlisten werden nur für Spieler im Suchbereich abgefragt.
-// - OFF und DEFF werden für jede gefundene Basis ausgelesen und angezeigt.
-// - Ursprüngliche Kartenansicht wird nach der Auswertung wiederhergestellt.
-
-
-// Version 0.1.4:
-// - Basisaufruf startet die Ruinensuche leicht verzögert nach dem Schließen des Spiel-Kontextmenüs,
-//   damit die Kartenregion vor der Abfrage vollständig aktualisiert ist.
-//
-// Version 0.1.3:
-// - Beim Öffnen über eine Basis wird deren Koordinate als Ruinen-Suchmittelpunkt übernommen.
-// - Die Ruinensuche startet dadurch sofort mit dem eingestellten Suchradius.
-//
-// Version 0.1.2:
-// - Kontextmenü-Button nach dem Vorbild von The Movement für Ruinen und Basen.
-// - Informationsfenster und übrige Kontextmenüeinträge werden beim Öffnen geschlossen.
-//
-// Version 0.1.1:
-// - Kontextmenü-Button „C&C-TA-Tactics“ wird jetzt auch bei ausgewählten Basen angezeigt.
-// - Beim Öffnen über eine Basis bleibt der Ruinen-Mittelpunkt unverändert.
-
-// Version 0.1.0:
-// - Neues eigenständiges Script C&C-TA-Tactics auf Basis des RuineCleaners.
-// - Tab-Navigation für Ruinen, Off & Deff sowie Tactic hinzugefügt.
-// - Bisherige Ruinenfunktionen in den Tab „Ruinen“ übernommen.
-
-// Übernommene RuineCleaner-Funktionen:
-// - Anzeige der verbleibenden Lebensdauer gefundener Ruinen hinzugefügt.
-// - Wahlweise Anzeige der Restlaufzeit oder des konkreten Ablaufdatums.
-// - Ablaufzeitanzeigen direkt an den Ruinen auf der Karte.
-// - Filter zum Ausblenden von Ruinen anhand ihrer verbleibenden Lebensdauer.
-// - Einstellbarer Zeitraum für den Ablaufzeitfilter (1–24 Stunden).
-// - Option zum Entfernen aller gefundenen Ruinen innerhalb der Reichweite.
-// - Option zur Sortierung der Ruinen nach frühestem Ablaufzeitpunkt.
-// - Automatisches Schließen der Ruinen-Informationsanzeige beim Öffnen des Tools.
-// - Wiederherstellen zuvor entfernter Ruinen.
-// - Automatisches Entfernen der zugehörigen Kartenanzeigen beim Wiederherstellen.
-// - Neuen Karten-Button zum Ausblenden aller Ablaufzeitanzeigen hinzugefügt.
-// - Gespeicherte Einstellungen bleiben beim erneuten Öffnen des Scripts erhalten.
 
 (() => {
   'use strict';
